@@ -21,7 +21,8 @@
 /* ==================== COLORS AND SIZES ==================== */
 :root{
   --bg:#f4f6f8; --surface:#fff; --ink:#18212b; --muted:#5c6b7a; --line:#d5dde5;
-  --accent:#0a6c74; --on-accent:#fff; --tint:#dff1f0;
+  --accent:#c9a227; --on-accent:#1d1603; --tint:#f7edcb;   /* gold fill, dark text on gold, pale gold wash */
+  --accent-ink:#8a6a00;   /* deeper gold for gold TEXT and focus outlines, where plain gold would be too pale to read */
   --danger:#9c3b2e; --on-danger:#fff; --danger-tint:#fbe9e7;   /* "Exclude" requirements use these instead of --accent/--tint */
 
   /* Page and item box sizes (desktop) */
@@ -35,7 +36,7 @@
   --card-bg:var(--surface); --card-border:var(--line);
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0f1519; --surface:#171f25; --ink:#e6edf2; --muted:#93a3b1; --line:#2a3640; --accent:#5fd0c8; --on-accent:#08211f; --tint:#183a3a; --danger:#ff6b5e; --on-danger:#2a0f0c; --danger-tint:#3a211e}
+  :root{--bg:#0f1519; --surface:#171f25; --ink:#e6edf2; --muted:#93a3b1; --line:#2a3640; --accent:#e0b63c; --on-accent:#1d1603; --tint:#3a2f0f; --accent-ink:#ebc95c; --danger:#ff6b5e; --on-danger:#2a0f0c; --danger-tint:#3a211e}
 }
 /* Item box sizes on phones and small windows: change any of the variables above just for small screens */
 @media (max-width:640px){
@@ -54,6 +55,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,
    <nav> markup in the body - nothing here needs to change for that. */
 .site-nav{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line)}
 .site-nav-inner{max-width:var(--page-max);margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.site-nav .brand{font-weight:600;margin-right:auto;color:inherit;text-decoration:none}
 .site-nav a{padding:6px 12px;border-radius:999px;color:var(--muted);text-decoration:none;font-size:.9375rem}
 .site-nav a:hover{color:var(--ink);background:var(--tint)}
 .site-nav a[aria-current="page"]{color:var(--ink);background:var(--tint);font-weight:600}
@@ -74,10 +76,18 @@ button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);co
 button[data-dir=asc]::after{content:" ↑"}
 button[data-dir=desc]::after{content:" ↓"}
 button.plain{border:0;background:none;padding:2px 4px;color:var(--muted);text-decoration:underline;justify-self:start}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 input,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 select:disabled{opacity:.55;cursor:not-allowed}
 .search-row{margin-top:10px}
+.suggest{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.875rem;color:var(--muted)}
+.suggest-btn{padding:2px 10px;font-size:.875rem}
+.suggest-btn.first{border-color:var(--accent);color:var(--accent-ink)}   /* the one Enter fills in */
+.search-picker{grid-column:1 / -1;display:grid;gap:6px}
+.picker-results{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.picker-result{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:6px 10px}
+.picker-result:hover,.picker-result.active{background:var(--tint)}
+.picker-empty{padding:6px 10px;color:var(--muted);font-size:.875rem}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{display:inline-flex;align-items:center;background:var(--tint);border-radius:999px;padding:2px 4px 2px 12px;font-size:.875rem}
 .chip button{border:0;background:none;padding:0 8px;font-size:1.1rem;line-height:1.4;color:var(--muted)}
@@ -136,7 +146,7 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
 .details{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.875rem}
 .details dt{color:var(--muted)}
 .details dd{margin:0}
-.link-btn{justify-self:start;padding:6px 14px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:.875rem}
+.link-btn{justify-self:start;padding:6px 14px;border:1px solid var(--accent);border-radius:999px;color:var(--accent-ink);font-size:.875rem}
 .item .foot{margin:0;font-size:.875rem;color:var(--muted)}
 .empty{color:var(--muted);padding:32px 0;margin:0}
 </style>
@@ -147,7 +157,8 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
   Links to your other pages. Styled by .site-nav (the bar) and .site-nav a (each link) in the CSS
   above. To add a page, copy an <a> line and edit its href and text. Give the link that matches the
   page you're on aria-current="page" (already set below on "Plants") so it's highlighted; remove that
-  attribute from a link once it no longer matches. -->
+  attribute from a link once it no longer matches. The "Plant finder" brand text on the left can link
+  home, or be plain text - delete its href to make it non-clickable. -->
 <nav class="site-nav" aria-label="Site">
   <div class="site-nav-inner">
     <a href="index.html">Home</a>
@@ -168,14 +179,18 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
   <!-- Two-column layout: styled by .layout (desktop) and its 840px override (mobile: stacked, panel not pinned). -->
   <div class="layout" id="layout">
     <!-- ============ SEARCH AND FILTER PANEL ============
-      Styled by: aside (the panel itself - width comes from .layout, not from here), .search-row,
+      Styled by: aside (the panel itself - width comes from .layout, not from here), .search-row, .suggest (autocomplete),
       #sets/.set/.rule (the filter requirement boxes), .chips/.chip (the small removable tags),
       .pickers (the two drop-downs side by side), .join (the "and"/"or" text between requirements). -->
     <aside id="panel">
       <section>
         <h2>Search</h2>
         <p class="hint">Results update as you type. The keyword must match exactly.</p>
-        <div class="search-row"><input id="q" type="search" placeholder="Type a keyword" aria-label="Search keyword" autocomplete="off" spellcheck="false"></div>
+        <div class="search-row"><input id="q" type="search" placeholder="Type a keyword" aria-label="Search keyword" autocomplete="off" spellcheck="false" aria-describedby="suggest">
+          <!-- Autocomplete suggestion. Shown when what's typed matches a trigger in AUTOCOMPLETE (see the script).
+               Styled by .suggest (the strip), .suggest-btn (each suggestion) and .suggest-btn.first (the one Enter accepts). -->
+          <div class="suggest" id="suggest" aria-live="polite" hidden><span>Press Enter to fill in:</span><span id="suggest-list" class="chips"></span></div>
+        </div>
       </section>
       <section>
         <h2>Required filters</h2>
@@ -221,6 +236,7 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
           data-keywords   hidden exact-match keywords for the search bar, separated by |
           data-category, data-light, data-water, data-pet-safe   the values the filters offer (separate several with |)
           data-price      used by the Price sort
+          data-also-known-as   (optional) hidden keywords for the "Also known as" search-style filter, separated by |
         (Filters and sorts are set up in the script. A new data-... attribute only becomes a filter once it is listed in FILTER_FIELDS.)
 
         Customizing one item, all done right here:
@@ -234,7 +250,34 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
                     showing (including when SHOW_ALL_ITEMS_AT_START is true) - add the attribute
                     data-hide-unless-filtered to the item. It still needs to actually match the
                     keyword or filter for it to then appear. Calathea below uses this.
+          Never listed under certain filters - add data-omit-when-filtered-by="pet-safe" (filter names separated by |,
+                    the same names as the key in FILTER_FIELDS). Whenever a requirement filters by one of those, the
+                    item is left out of the results whether the requirement is set to match or to exclude. Use it for
+                    items whose value is unknown or doesn't apply, so they aren't listed as "not X" either. Rubber
+                    plant below uses this for pet-safe. Other filters still treat the item normally.
       -->
+      <!-- ============ TEMPLATE: BUILD A NEW SEARCH-STYLE FILTER ============
+        A search-style filter has its own keyword list that YOU write for each item. Like data-keywords for the main
+        search bar, the keywords stay hidden on the page. They are the only results the filter ever offers: the person
+        types, sees the matching keywords, picks one, and it filters like any other option. "Also known as" is a working
+        example (try typing "ivy" or "sword" in it). To make another one:
+
+        1. Choose a short lowercase name, e.g. use. Its attribute on the items will be data-use.
+
+        2. In the script, add one line to FILTER_FIELDS, with a comma after the entry before it:
+               { key: "use", label: "Good for", type: "search" },
+           key    is the attribute name without "data-"; label is the name shown in the "Filter by..." drop-down.
+           Add includeHidden: true if keywords that only appear on data-hide-unless-filtered items should be listed too.
+
+        3. On each item that should be findable through it, add the attribute with its keywords separated by |
+               data-use="office|bedroom|low-maintenance"
+           Keywords can have spaces and capitals. Picking one matches items with exactly that keyword (ignoring capitals).
+           An item without the attribute never matches that filter, and a keyword nobody has is never listed.
+
+        4. Reload. "Good for" now appears in the filter drop-down, and choosing it shows a box listing your keywords.
+
+        Each search-style filter uses its own attribute, so you can add as many as you like, each with its own keywords.
+        Styling: see the SEARCH-STYLE FILTER note by the templates further down. -->
       <div id="grid" class="grid">
 
         <a class="item" href="films/a-friend-of-dorothy.html" data-name="A Friend of Dorothy" data-page-type="Film" data-year="98th" data-nom-count="1|(Any)" data-nominations="Live Action Short Film" data-keywords="a|friend|of|dorothy|a friend of dorothy">
@@ -26751,121 +26794,121 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
             <div class="line"><h3 class="title">The Fighting Seabees</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-hairy-ape.html" data-name="The Hairy Ape" data-page-type="Film" data-year="17th" data-keywords="the|hairy|ape|the hairy ape">
+        <a class="item" href="films/the-hairy-ape.html" data-name="The Hairy Ape" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Music (Music Score of a Dramatic or Comedy Picture)" data-keywords="the|hairy|ape|the hairy ape">
           <div class="media"><img src="files/film-posters/the-hairy-ape-poster.jpg" alt="The Hairy Ape"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Hairy Ape</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-merry-monahans.html" data-name="The Merry Monahans" data-page-type="Film" data-year="17th" data-keywords="the|merry|monahans|the merry monahans">
+        <a class="item" href="films/the-merry-monahans.html" data-name="The Merry Monahans" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Music (Scoring of a Musical Picture)" data-keywords="the|merry|monahans|the merry monahans">
           <div class="media"><img src="files/film-posters/the-merry-monahans-poster.jpg" alt="The Merry Monahans"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Merry Monahans</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-miracle-of-morgans-creek.html" data-name="The Miracle of Morgan's Creek" data-page-type="Film" data-year="17th" data-keywords="the|miracle|of|morgan|morgans|creek|the miracle of morgan's creek">
+        <a class="item" href="films/the-miracle-of-morgans-creek.html" data-name="The Miracle of Morgan's Creek" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Writing (Original Screenplay)" data-keywords="the|miracle|of|morgan|morgans|creek|the miracle of morgan's creek">
           <div class="media"><img src="files/film-posters/the-miracle-of-morgans-creek-poster.jpg" alt="The Miracle of Morgan's Creek"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Miracle of Morgan's Creek</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-princess-and-the-pirate.html" data-name="The Princess and the Pirate" data-page-type="Film" data-year="17th" data-keywords="the|princess|and|pirate|the princess and the pirate">
+        <a class="item" href="films/the-princess-and-the-pirate.html" data-name="The Princess and the Pirate" data-page-type="Film" data-year="17th" data-nom-count="2|(Any)" data-nominations="Art Direction (Color)|Music (Music Score of a Dramatic or Comedy Picture)" data-keywords="the|princess|and|pirate|the princess and the pirate">
           <div class="media"><img src="files/film-posters/the-princess-and-the-pirate-poster.jpg" alt="The Princess and the Pirate"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Princess and the Pirate</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-seventh-cross.html" data-name="The Seventh Cross" data-page-type="Film" data-year="17th" data-keywords="the|seventh|cross|the seventh cross">
+        <a class="item" href="films/the-seventh-cross.html" data-name="The Seventh Cross" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Actor in a Supporting Role" data-keywords="the|seventh|cross|the seventh cross">
           <div class="media"><img src="files/film-posters/the-seventh-cross-poster.jpg" alt="The Seventh Cross"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Seventh Cross</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-story-of-dr-wassell.html" data-name="The Story of Dr. Wassell" data-page-type="Film" data-year="17th" data-keywords="the|story|of|dr|wassell|the story of dr wassell">
+        <a class="item" href="films/the-story-of-dr-wassell.html" data-name="The Story of Dr. Wassell" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Special Effects" data-keywords="the|story|of|dr|wassell|the story of dr wassell">
           <div class="media"><img src="files/film-posters/the-story-of-dr-wassell-poster.jpg" alt="The Story of Dr. Wassell"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Story of Dr. Wassell</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-sullivans.html" data-name="The Sullivans" data-page-type="Film" data-year="17th" data-keywords="the|sullivans|the sullivans">
+        <a class="item" href="films/the-sullivans.html" data-name="The Sullivans" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Writing (Original Motion Picture Story)" data-keywords="the|sullivans|the sullivans">
           <div class="media"><img src="files/film-posters/the-sullivans-poster.jpg" alt="The Sullivans"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Sullivans</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-uninvited.html" data-name="The Uninvited" data-page-type="Film" data-year="17th" data-keywords="the|uninvited|the uninvited">
+        <a class="item" href="films/the-uninvited.html" data-name="The Uninvited" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Cinematography (Black-and-White)" data-keywords="the|uninvited|the uninvited">
           <div class="media"><img src="files/film-posters/the-uninvited-poster.jpg" alt="The Uninvited"></div>
           <div class="body">
             <div class="line"><h3 class="title">The Uninvited</h3></div>
           </div>
         </a>
-        <a class="item" href="films/the-white-cliffs-of-dover.html" data-name="The White Cliffs of Dover" data-page-type="Film" data-year="17th" data-keywords="the|white|cliffs|of|dover|the white cliffs of dover">
+        <a class="item" href="films/the-white-cliffs-of-dover.html" data-name="The White Cliffs of Dover" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Cinematography (Black-and-White)" data-keywords="the|white|cliffs|of|dover|the white cliffs of dover">
           <div class="media"><img src="files/film-posters/the-white-cliffs-of-dover-poster.jpg" alt="The White Cliffs of Dover"></div>
           <div class="body">
             <div class="line"><h3 class="title">The White Cliffs of Dover</h3></div>
           </div>
         </a>
-        <a class="item" href="films/thirty-seconds-over-tokyo.html" data-name="Thirty Seconds over Tokyo" data-page-type="Film" data-year="17th" data-keywords="thirty|seconds|over|tokyo|thirty seconds over tokyo">
+        <a class="item" href="films/thirty-seconds-over-tokyo.html" data-name="Thirty Seconds over Tokyo" data-page-type="Film" data-year="17th" data-nom-count="2|(Any)" data-award-count="1|(Any)" data-nominations="Cinematography (Black-and-White)|Special Effects" data-awards="Special Effects" data-keywords="thirty|seconds|over|tokyo|thirty seconds over tokyo">
           <div class="media"><img src="files/film-posters/thirty-seconds-over-tokyo-poster.jpg" alt="Thirty Seconds over Tokyo"></div>
           <div class="body">
             <div class="line"><h3 class="title">Thirty Seconds over Tokyo</h3></div>
           </div>
         </a>
-        <a class="item" href="films/three-russian-girls.html" data-name="Three Russian Girls" data-page-type="Film" data-year="17th" data-keywords="three|russian|girls|three russian girls">
+        <a class="item" href="films/three-russian-girls.html" data-name="Three Russian Girls" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Music (Music Score of a Dramatic or Comedy Picture)" data-keywords="three|russian|girls|three russian girls">
           <div class="media"><img src="files/film-posters/three-russian-girls-poster.jpg" alt="Three Russian Girls"></div>
           <div class="body">
             <div class="line"><h3 class="title">Three Russian Girls</h3></div>
           </div>
         </a>
-        <a class="item" href="films/two-girls-and-a-sailor.html" data-name="Two Girls and a Sailor" data-page-type="Film" data-year="17th" data-keywords="two|girls|and|a|sailor|two girls and a sailor">
+        <a class="item" href="films/two-girls-and-a-sailor.html" data-name="Two Girls and a Sailor" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Writing (Original Screenplay)" data-keywords="two|girls|and|a|sailor|two girls and a sailor">
           <div class="media"><img src="files/film-posters/two-girls-and-a-sailor-poster.jpg" alt="Two Girls and a Sailor"></div>
           <div class="body">
             <div class="line"><h3 class="title">Two Girls and a Sailor</h3></div>
           </div>
         </a>
-        <a class="item" href="films/up-in-arms.html" data-name="Up in Arms" data-page-type="Film" data-year="17th" data-keywords="up|in|arms|up in arms">
+        <a class="item" href="films/up-in-arms.html" data-name="Up in Arms" data-page-type="Film" data-year="17th" data-nom-count="2|(Any)" data-nominations="Music (Scoring of a Musical Picture)|Music (Song)" data-keywords="up|in|arms|up in arms">
           <div class="media"><img src="files/film-posters/up-in-arms-poster.jpg" alt="Up in Arms"></div>
           <div class="body">
             <div class="line"><h3 class="title">Up in Arms</h3></div>
           </div>
         </a>
-        <a class="item" href="films/up-in-mabels-room.html" data-name="Up in Mabel's Room" data-page-type="Film" data-year="17th" data-keywords="up|in|mabel|mabel's|room|up in mabel's room">
+        <a class="item" href="films/up-in-mabels-room.html" data-name="Up in Mabel's Room" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Music (Music Score of a Dramatic or Comedy Picture)" data-keywords="up|in|mabel|mabel's|room|up in mabel's room">
           <div class="media"><img src="files/film-posters/up-in-mabels-room-poster.jpg" alt="Up in Mabel's Room"></div>
           <div class="body">
             <div class="line"><h3 class="title">Up in Mabel's Room</h3></div>
           </div>
         </a>
-        <a class="item" href="films/voice-in-the-wind.html" data-name="Voice in the Wind" data-page-type="Film" data-year="17th" data-keywords="voice|in|the|wind|voice in the wind">
+        <a class="item" href="films/voice-in-the-wind.html" data-name="Voice in the Wind" data-page-type="Film" data-year="17th" data-nom-count="2|(Any)" data-nominations="Sound Recording|Music (Music Score of a Dramatic or Comedy Picture)" data-keywords="voice|in|the|wind|voice in the wind">
           <div class="media"><img src="files/film-posters/voice-in-the-wind-poster.jpg" alt="Voice in the Wind"></div>
           <div class="body">
             <div class="line"><h3 class="title">Voice in the Wind</h3></div>
           </div>
         </a>
-        <a class="item" href="films/whos-who-in-animal-land.html" data-name="Who's Who in Animal Land" data-page-type="Film" data-year="17th" data-keywords="who's|who|in|animal|land|who's who in animal land">
+        <a class="item" href="films/whos-who-in-animal-land.html" data-name="Who's Who in Animal Land" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-award-count="1|(Any)" data-nominations="Short Subject (One-reel)" data-awards="Short Subject (One-reel)" data-keywords="who's|who|in|animal|land|who's who in animal land">
           <div class="media"><img src="files/film-posters/whos-who-in-animal-land-poster.jpg" alt="Who's Who in Animal Land"></div>
           <div class="body">
             <div class="line"><h3 class="title">Who's Who in Animal Land</h3></div>
           </div>
         </a>
-        <a class="item" href="films/wilson.html" data-name="Wilson" data-page-type="Film" data-year="17th" data-keywords="wilson">
+        <a class="item" href="films/wilson.html" data-name="Wilson" data-page-type="Film" data-year="17th" data-nom-count="10|(Any)" data-award-count="5|(Any)" data-nominations="Best Motion Picture|Actor|Directing|Writing (Original Screenplay)|Cinematography (Color)|Film Editing|Art Direction (Color)|Special Effects|Sound Recording|Music (Music Score of a Dramatic or Comedy Picture)" data-awards="Writing (Original Screenplay)|Cinematography (Color)|Film Editing|Art Direction (Color)|Sound Recording" data-keywords="wilson">
           <div class="media"><img src="files/film-posters/wilson-poster.jpg" alt="Wilson"></div>
           <div class="body">
             <div class="line"><h3 class="title">Wilson</h3></div>
           </div>
         </a>
-        <a class="item" href="films/wing-and-a-prayer.html" data-name="Wing and a Prayer" data-page-type="Film" data-year="17th" data-keywords="wing|and|a|prayer|wing and a prayer">
+        <a class="item" href="films/wing-and-a-prayer.html" data-name="Wing and a Prayer" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Writing (Original Screenplay)" data-keywords="wing|and|a|prayer|wing and a prayer">
           <div class="media"><img src="files/film-posters/wing-and-a-prayer-poster.jpg" alt="Wing and a Prayer"></div>
           <div class="body">
             <div class="line"><h3 class="title">Wing and a Prayer</h3></div>
           </div>
         </a>
-        <a class="item" href="films/with-the-marines-at-tarawa.html" data-name="With the Marines at Tarawa" data-page-type="Film" data-year="17th" data-keywords="with|the|marines|at|tarawa|with the marines at tarawa">
+        <a class="item" href="films/with-the-marines-at-tarawa.html" data-name="With the Marines at Tarawa" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-award-count="1|(Any)" data-nominations="Documentary (Short Subject)" data-awards="Documentary (Short Subject)" data-keywords="with|the|marines|at|tarawa|with the marines at tarawa">
           <div class="media"><img src="files/film-posters/with-the-marines-at-tarawa-poster.jpg" alt="With the Marines at Tarawa"></div>
           <div class="body">
             <div class="line"><h3 class="title">With the Marines at Tarawa</h3></div>
           </div>
         </a>
-        <a class="item" href="films/woman-of-the-town.html" data-name="Woman of the Town" data-page-type="Film" data-year="17th" data-keywords="woman|of|the|town|woman of the town">
+        <a class="item" href="films/woman-of-the-town.html" data-name="Woman of the Town" data-page-type="Film" data-year="17th" data-nom-count="1|(Any)" data-nominations="Music (Music Score of a Dramatic or Comedy Picture)" data-keywords="woman|of|the|town|woman of the town">
           <div class="media"><img src="files/film-posters/woman-of-the-town-poster.jpg" alt="Woman of the Town"></div>
           <div class="body">
             <div class="line"><h3 class="title">Woman of the Town</h3></div>
@@ -35875,7 +35918,7 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
             <div class="line"><h3 class="title">Albert</h3></div>
           </div>
         </a>
-        <a class="item" href="temp-ballots/andrew.html" data-name="Andrew" data-page-type="Player" data-year="98th|97th" data-keywords="andrew|hozak|halls">
+        <a class="item" href="2027-live/p-links/andrew/andrew.html" data-name="Andrew" data-page-type="Player" data-year="98th|97th" data-keywords="andrew|hozak|halls">
           <div class="media"><img src="files/nominee-profiles/void-pic1.png" alt="Andrew"></div>
           <div class="body">
             <div class="line"><h3 class="title">Andrew</h3></div>
@@ -36056,6 +36099,21 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
 </template>
 <template id="tpl-chip"><span class="chip"><span class="chip-text"></span><button type="button" data-a="rm-pick">×</button></span></template>
 <template id="tpl-and"><div class="join">and</div></template>
+<!-- ============ SEARCH-STYLE FILTER ============
+  Used instead of the option drop-down for any filter field marked type: "search" in FILTER_FIELDS (script below).
+  Choosing that field in a requirement shows this: a box that lists matching values as you type (up/down arrows and
+  Enter also work). Picking a result adds it to the requirement, which then filters like any other option.
+  Styled by .search-picker (the whole piece), .picker-input (the box), .picker-results (the list),
+  .picker-result (each row; .active is the highlighted one Enter picks) and .picker-empty (the "No matches" row). -->
+<template id="tpl-search-picker">
+  <div class="search-picker">
+    <input type="search" class="picker-input" data-first="Type to search…" data-more="Or type to add…" aria-label="Search options" autocomplete="off" spellcheck="false">
+    <ul class="picker-results" hidden></ul>
+  </div>
+</template>
+<template id="tpl-search-result"><li><button type="button" class="picker-result" data-a="pick-result"></button></li></template>
+<template id="tpl-search-empty"><li class="picker-empty">No matches</li></template>
+<template id="tpl-suggest"><button type="button" class="suggest-btn" data-a="suggest"></button></template>
 <template id="tpl-or"><div class="join top">or</div></template>
 <template id="tpl-pickor"><span class="join">or</span></template>
 
@@ -36066,9 +36124,29 @@ a.item:hover .link-btn{background:var(--accent);color:var(--on-accent)}
 const SHOW_ALL_ITEMS_AT_START = true;
 // Start with the search and filter panel folded away?
 const START_COLLAPSED = false;
+// Most matches a search-style filter lists at once.
+const SEARCH_FILTER_MAX_RESULTS = 8;
+
+// Search autocomplete. When the text in the search box STARTS WITH `when` (ignoring capitals), `suggest` is offered
+// under the box, and pressing Enter (or clicking it) fills it in. `when` can be anything, e.g. a nickname or a
+// shorthand, so it doesn't have to be the start of `suggest`. Several entries can share a trigger; Enter takes the first.
+// `suggest` should be a keyword that items actually have (the search needs an exact match). Nothing is suggested
+// unless you list it here, so your hidden keywords stay hidden.
+const AUTOCOMPLETE = [
+  { when: "hang", suggest: "hanging" },
+  { when: "pet",  suggest: "pet-friendly" },
+  { when: "begin", suggest: "beginner" },
+  { when: "easy", suggest: "beginner" }
+];
 
 // Filter drop-downs. `key` is the data attribute on the items (data-light -> "light").
 // `order` (optional) sets the order of that drop-down's values; unlisted values follow, A-Z.
+// `type: "search"` (optional) swaps the drop-down for a search box that lists matching keywords as you type. Its ONLY
+// results are the hidden keywords you write in that field's data attribute on each item (data-also-known-as="a|b|c"
+// below), the same way data-keywords feeds the main search bar. Nothing on the item boxes is listed.
+// Keywords on hide-unless-filtered items aren't listed unless the field has `includeHidden: true`.
+// To build another one, follow TEMPLATE: BUILD A NEW SEARCH-STYLE FILTER in the HTML (just above the items), e.g.
+//   { key: "use", label: "Good for", type: "search" },
 const FILTER_FIELDS = [
   { key: "page-type", label: "Page Type", order: ["Film", "Nominee", "Year", "Song", "Player"] },
   { key: "year", label: "Year", order: ["98th", "97th", "96th", "95th", "94th", "93rd", "92nd", "91st", "90th", "89th", "88th", "87th", "86th", "85th", "84th", "83rd", "82nd", "81st", "80th", "79th", "78th", "77th", "76th", "75th", "74th", "73rd", "72nd", "71st", "70th", "69th", "68th", "67th", "66th", "65th", "64th", "63rd", "62nd", "61st", "60th", "59th", "58th", "57th", "56th", "55th", "54th", "53rd", "52nd", "51st", "50th", "49th", "48th", "47th", "46th", "45th", "44th", "43rd", "42nd", "41st", "40th", "39th", "38th", "37th", "36th", "35th", "34th", "33rd", "32nd", "31st", "30th", "29th", "28th", "27th", "26th", "25th", "24th", "23rd", "22nd", "21st", "20th", "19th", "18th", "17th", "16th", "15th", "14th", "13th", "12th", "11th", "10th", "9th", "8th", "7th", "6th", "5th", "4th", "3rd", "2nd", "1st"] },
@@ -36102,7 +36180,8 @@ const ITEMS = [...grid.querySelectorAll(":scope > .item")].map(el => ({
   el,
   kws: attr(el, "keywords").map(norm),
   vals: Object.fromEntries(FILTER_FIELDS.map(f => [f.key, attr(el, f.key).map(norm)])),
-  hideUnlessFiltered: el.hasAttribute("data-hide-unless-filtered")
+  hideUnlessFiltered: el.hasAttribute("data-hide-unless-filtered"),
+  omit: attr(el, "omit-when-filtered-by").map(norm)   // filters this item is never listed under, include or exclude
 }));
 // The "of N items" total leaves out hide-unless-filtered items, since they're not part of the normal
 // catalog - even once one is showing, it adds to the match count but not to this total.
@@ -36111,7 +36190,7 @@ const TOTAL_COUNT = ITEMS.filter(it => !it.hideUnlessFiltered).length;
 const rankIn = (order = [], v) => { const i = order.map(norm).indexOf(norm(v)); return i < 0 ? Infinity : i; };
 const OPTIONS = FILTER_FIELDS.map(f => ({
   ...f,
-  values: [...new Set(ITEMS.flatMap(it => attr(it.el, f.key)))].sort((a, b) => {
+  values: [...new Set(ITEMS.filter(it => f.type !== "search" || f.includeHidden || !it.hideUnlessFiltered).flatMap(it => attr(it.el, f.key)))].sort((a, b) => {
     const x = rankIn(f.order, a), y = rankIn(f.order, b);
     return x === y ? a.localeCompare(b, undefined, { numeric: true }) : x < y ? -1 : 1;
   })
@@ -36121,14 +36200,19 @@ const OPTIONS = FILTER_FIELDS.map(f => ({
 //   A rule normally passes if ANY of its picks match ("include" mode, the default). A rule set to
 //   "exclude" mode instead passes when NONE of its picks match - use it to rule items out rather
 //   than require them. A set passes if EVERY rule in it passes. An item matches if ANY set passes
-//   (sets with no picks are ignored, whichever mode they're in).
+//   (sets with no picks are ignored, whichever mode they're in). An item can also be left out of BOTH modes for a
+//   given filter with data-omit-when-filtered-by - see rulePasses below.
 const state = { collapsed: START_COLLAPSED, term: "", sets: [{ id: 0, rules: [] }], sort: "", desc: false };
 let nextId = 1;
 const findSet = id => state.sets.find(g => g.id === id);
 const findRule = id => state.sets.flatMap(g => g.rules).find(r => r.id === id);
+// Each pick is "yes" (item has that value), "no" (it doesn't) or "unknown" (the item lists that filter in
+// data-omit-when-filtered-by). Include mode passes if any pick is "yes"; exclude mode passes only if EVERY pick is
+// "no". "Unknown" therefore never passes in either mode, so such an item is left out of both the results that
+// meet a criterion and the results that explicitly don't.
 const rulePasses = (it, r) => {
-  const hit = r.picks.some(p => it.vals[p.key].includes(norm(p.value)));
-  return r.mode === "exclude" ? !hit : hit;
+  const states = r.picks.map(p => it.omit.includes(norm(p.key)) ? "unknown" : it.vals[p.key].includes(norm(p.value)) ? "yes" : "no");
+  return r.mode === "exclude" ? states.every(x => x === "no") : states.includes("yes");
 };
 
 function ruleNode(r) {
@@ -36157,6 +36241,13 @@ function ruleNode(r) {
   fs.dataset.r = vs.dataset.r = r.id; fs.dataset.s = "field"; vs.dataset.s = "value";
   OPTIONS.forEach(f => fs.add(new Option(f.label, f.key, false, f.key === r.field)));
   const cur = OPTIONS.find(f => f.key === r.field);
+  if (cur && cur.type === "search") {
+    const sp = tpl("tpl-search-picker"), inp = sp.querySelector(".picker-input");
+    inp.dataset.r = r.id; inp.dataset.s = "value";
+    inp.placeholder = r.picks.length ? inp.dataset.more : inp.dataset.first;
+    vs.replaceWith(sp);
+    return n;
+  }
   vs.disabled = !cur;
   vs.options[0].textContent = r.picks.length ? vs.dataset.more : vs.dataset.first;
   if (cur) cur.values.forEach(v => {
@@ -36182,7 +36273,7 @@ function renderSets(focusRule, which = "field") {
     g.rules.forEach((r, ri) => { if (ri) rules.append(tpl("tpl-and")); rules.append(ruleNode(r)); });
     box.append(n);
   });
-  if (focusRule) box.querySelector(`select[data-r="${focusRule}"][data-s="${which}"]`)?.focus();
+  if (focusRule) box.querySelector(`[data-r="${focusRule}"][data-s="${which}"]`)?.focus();
 }
 
 function sorted() {
@@ -36235,7 +36326,57 @@ function update() {
   $("#active-note").hidden = !active;
 }
 
-q.addEventListener("input", () => { state.term = q.value; update(); });
+let suggestions = [];   // the suggestions currently showing; Enter takes the first
+function renderSuggest() {
+  const t = norm(q.value);
+  suggestions = t ? AUTOCOMPLETE.filter(a => norm(a.when) && t.startsWith(norm(a.when)) && norm(a.suggest) !== t) : [];
+  const list = $("#suggest-list");
+  list.replaceChildren();
+  suggestions.forEach((a, i) => {
+    const n = tpl("tpl-suggest"), b = n.querySelector("button");
+    b.textContent = b.dataset.v = a.suggest;
+    b.classList.toggle("first", i === 0);
+    list.append(n);
+  });
+  $("#suggest").hidden = !suggestions.length;
+}
+function applySuggestion(text) { q.value = text; state.term = text; renderSuggest(); update(); q.focus(); }
+
+q.addEventListener("input", () => { state.term = q.value; renderSuggest(); update(); });
+// Search-style filters: list matching values as you type.
+function showResults(inp) {
+  const rule = findRule(+inp.dataset.r), f = OPTIONS.find(o => o.key === rule.field);
+  const text = norm(inp.value), list = inp.closest(".search-picker").querySelector(".picker-results");
+  list.replaceChildren();
+  const hits = !text ? [] : f.values
+    .filter(v => norm(v).startsWith(text) && !rule.picks.some(p => p.key === f.key && norm(p.value) === norm(v)))   // keywords that BEGIN with the typed text
+    .slice(0, SEARCH_FILTER_MAX_RESULTS);
+  if (text && !hits.length) list.append(tpl("tpl-search-empty"));
+  hits.forEach((v, i) => {
+    const n = tpl("tpl-search-result"), b = n.querySelector("button");
+    b.textContent = b.dataset.v = v; b.dataset.r = rule.id;
+    b.classList.toggle("active", i === 0);
+    list.append(n);
+  });
+  list.hidden = !text;
+}
+document.addEventListener("input", e => { if (e.target.classList.contains("picker-input")) showResults(e.target); });
+document.addEventListener("keydown", e => {
+  const inp = e.target.closest(".picker-input");
+  if (!inp) return;
+  const btns = [...inp.closest(".search-picker").querySelectorAll(".picker-result")];
+  const cur = btns.findIndex(b => b.classList.contains("active"));
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && btns.length) {
+    e.preventDefault();
+    const n = (cur + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length;
+    btns.forEach((b, i) => b.classList.toggle("active", i === n));
+  } else if (e.key === "Enter") { e.preventDefault(); (btns[cur] || btns[0])?.click(); }
+  else if (e.key === "Escape") { inp.value = ""; showResults(inp); }
+});
+
+q.addEventListener("keydown", e => {
+  if (e.key === "Enter" && suggestions.length) { e.preventDefault(); applySuggestion(suggestions[0].suggest); }
+});
 
 document.addEventListener("click", e => {
   const sortBtn = e.target.closest("[data-sort]");
@@ -36248,7 +36389,13 @@ document.addEventListener("click", e => {
   if (e.target.closest("#toggle")) { state.collapsed = !state.collapsed; return update(); }
   const b = e.target.closest("button[data-a]");
   if (!b) return;
-  const { a, i, r, g } = b.dataset;
+  const { a, i, r, g, v } = b.dataset;
+  if (a === "suggest") return applySuggestion(v);
+  if (a === "pick-result") {
+    const rule = findRule(+r);
+    if (!rule.picks.some(p => p.key === rule.field && norm(p.value) === norm(v))) rule.picks.push({ key: rule.field, value: v });
+    renderSets(rule.id, "value"); return update();
+  }
   if (a === "add-rule") {
     const id = nextId++;
     findSet(+g).rules.push({ id, field: "", mode: "include", picks: [] });
@@ -36263,7 +36410,7 @@ document.addEventListener("click", e => {
   else if (a === "rm-rule") state.sets.forEach(x => { x.rules = x.rules.filter(y => y.id !== +r); });
   else if (a === "rm-pick") findRule(+r).picks.splice(+i, 1);
   else if (a === "toggle-mode") { const rule = findRule(+r); rule.mode = rule.mode === "exclude" ? "include" : "exclude"; }
-  else if (a === "clear") { q.value = ""; state.term = ""; state.sets = [{ id: nextId++, rules: [] }]; }
+  else if (a === "clear") { q.value = ""; state.term = ""; renderSuggest(); state.sets = [{ id: nextId++, rules: [] }]; }
   renderSets(); update();
 });
 
@@ -36283,6 +36430,7 @@ grid.addEventListener("error", e => {
 }, true);
 
 state.term = q.value;
+renderSuggest();
 renderSets();
 update();
 </script>
